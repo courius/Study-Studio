@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem("is2206-color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <title>IS2206 Study Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#app-main" class="skip-link visually-hidden">Skip to content</a>
+
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="top-bar" id="site-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <button
+          type="button"
+          id="module-trigger"
+          class="module-trigger"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          commandfor="module-menu"
+          command="toggle-popover"
+        >
+          <span class="brand-mark" id="brand-module-code">IS2206</span>
+          <svg class="module-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
+        <div id="module-menu" popover="auto" class="module-menu-pop">
+          <div focusgroup="menu nomemory" aria-labelledby="module-trigger" class="module-menu-list">
+            <div role="group" aria-label="Study modules">
+              <button type="button" role="menuitemradio" aria-checked="true" class="module-menu-item" data-switch-module="is2206">
+                <span class="module-item-body">
+                  <span class="module-item-code">IS2206</span>
+                  <span class="module-item-name">Database Design &amp; Development</span>
+                </span>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="false" class="module-menu-item" data-switch-module="ac2206">
+                <span class="module-item-body">
+                  <span class="module-item-code">AC2206</span>
+                  <span class="module-item-name">Investment Appraisal</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="brand-home-btn" id="brand-home-btn" aria-label="Study Studio home">
+          <span class="brand-sub">Study Studio</span>
+        </button>
+      </div>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Topics">
+        <button type="button" class="nav-link" data-nav="hub" aria-current="page">Home</button>
+        <button type="button" class="nav-link" data-nav="tm">Transactions</button>
+        <button type="button" class="nav-link" data-nav="norm">Normalisation</button>
+        <button type="button" class="nav-link" data-nav="models">Data Models</button>
+        <button type="button" class="nav-link" data-nav="boss">Quick Quiz</button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="xp-counter" id="header-xp" title="Study XP">0 XP</span>
+
+        <button type="button" class="subtle-btn" id="open-cheatsheet-btn" aria-label="Open Exam Notes">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          </svg>
+          <span class="btn-label">Notes</span>
+        </button>
+
+        <button type="button" class="subtle-btn icon-only theme-toggle" id="theme-toggle-btn">
+          <span class="theme-opt-dark">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-opt-light">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-main" tabindex="-1">
+    <!-- IS2206 Views -->
+    <section id="view-hub" class="view-panel" aria-label="IS2206 Home"></section>
+    <section id="view-tm" class="view-panel" hidden aria-label="Transaction Management"></section>
+    <section id="view-norm" class="view-panel" hidden aria-label="Normalisation"></section>
+    <section id="view-models" class="view-panel" hidden aria-label="Data Models"></section>
+    <section id="view-boss" class="view-panel" hidden aria-label="Quick Quiz"></section>
+
+    <!-- AC2206 Views -->
+    <section id="view-ac-hub" class="view-panel" hidden aria-label="AC2206 Home"></section>
+    <section id="view-ac-tvm" class="view-panel" hidden aria-label="Valuation and Time Value of Money"></section>
+    <section id="view-ac-rules" class="view-panel" hidden aria-label="NPV and Payback"></section>
+    <section id="view-ac-cb" class="view-panel" hidden aria-label="Capital Budgeting"></section>
+    <section id="view-ac-mix" class="view-panel" hidden aria-label="Exam Mix"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span id="footer-module-text">IS2206 &middot; UCC Database Design &amp; Development &middot; Based on your slides, notes &amp; past papers</span>
+      <div class="footer-actions">
+        <button type="button" class="text-btn" id="open-format-btn">Exam Guide</button>
+        <button type="button" class="text-btn" id="reset-progress-btn">Reset</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native Modal Dialog: Exam Notes -->
+  <dialog id="cheatsheet-dialog" class="studio-dialog" closedby="any" aria-labelledby="cheatsheet-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h1 id="cheatsheet-title">IS2206 Exam Notes</h1>
+        <button type="button" class="close-dialog-btn" data-close-dialog="cheatsheet-dialog" aria-label="Close exam notes" autofocus>&times;</button>
+      </div>
+      <div class="dialog-tabs" id="cheatsheet-tabs" role="tablist" aria-label="Note Sections">
+        <button type="button" role="tab" class="cs-tab" data-cs-tab="format" aria-selected="true">Exam Format</button>
+        <button type="button" role="tab" class="cs-tab" data-cs-tab="tm" aria-selected="false">Transactions</button>
+        <button type="button" role="tab" class="cs-tab" data-cs-tab="norm" aria-selected="false">1NF&ndash;5NF</button>
+        <button type="button" role="tab" class="cs-tab" data-cs-tab="models" aria-selected="false">Data Models</button>
+      </div>
+      <div class="dialog-body" id="cheatsheet-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal Dialog: Reset Confirmation -->
+  <dialog id="reset-dialog" class="studio-dialog studio-dialog-sm" closedby="any" aria-labelledby="reset-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h1 id="reset-title">Reset study progress?</h1>
+        <button type="button" class="close-dialog-btn" data-close-dialog="reset-dialog" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <p id="reset-desc" style="margin:0; color:var(--ink-muted);">This clears your saved XP and completed exercises on this device.</p>
+      </div>
+      <div class="dialog-footer dialog-footer-split">
+        <button type="button" class="btn btn-ghost" data-close-dialog="reset-dialog" autofocus>Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-reset-btn">Reset</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Top-Layer Glossary Popover (clickable keywords) -->
+  <div id="glossary-popover" popover="auto" class="glossary-pop" aria-labelledby="gp-term">
+    <div class="glossary-pop-head">
+      <span class="pill-tag is-accent" id="gp-topic">Concept</span>
+      <button type="button" class="gp-close" id="gp-close-btn" aria-label="Close definition">&times;</button>
+    </div>
+    <strong class="glossary-pop-term" id="gp-term"></strong>
+    <p class="glossary-pop-def" id="gp-def"></p>
+    <p class="glossary-pop-tip" id="gp-tip"></p>
+  </div>
+
+  <div id="toast-tray" class="toast-tray" aria-hidden="true"></div>
+
+  <script defer src="js/data-glossary.js"></script>
+  <script defer src="js/data-transactions.js"></script>
+  <script defer src="js/data-normalisation.js"></script>
+  <script defer src="js/data-models.js"></script>
+  <script defer src="js/data-boss.js"></script>
+  <script defer src="js/ac2206-glossary.js"></script>
+  <script defer src="js/ac2206-data.js"></script>
+  <script defer src="js/ac2206-app.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
