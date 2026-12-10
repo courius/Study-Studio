@@ -51,6 +51,24 @@
         { id: "rules", label: "Decision Rules" },
         { id: "traps", label: "Timing Traps" }
       ]
+    },
+    fe1200: {
+      code: "FE1200",
+      defaultView: "fe-hub",
+      defaultNotesTab: "format",
+      notesTitle: "FE1200 Exam Guide & Frameworks",
+      footerText: "FE1200 · UCC Sustainable Food Marketing Channels & Supply Chains · Based on your slides, tutorials, notes & 2023–25 past papers",
+      nav: [
+        { id: "fe-hub", label: "Home" },
+        { id: "fe-mcq", label: "Knowledge MCQs" },
+        { id: "fe-tutorials", label: "Tutorial Answers" }
+      ],
+      notesTabs: [
+        { id: "format", label: "Exam Format & Pacing" },
+        { id: "frameworks", label: "Theorists & Formulas" },
+        { id: "examples", label: "Irish/UK Examples" },
+        { id: "diagrams", label: "Exam Diagrams" }
+      ]
     }
   };
 
@@ -59,9 +77,10 @@
   function loadActiveModule() {
     try {
       const hash = window.location.hash.replace("#", "").toLowerCase();
-      if (hash === "ac2206" || hash === "is2206") return hash;
+      if (hash === "ac2206" || hash === "is2206" || hash === "fe1200") return hash;
       const saved = localStorage.getItem(MODULE_KEY);
-      return saved === "ac2206" ? "ac2206" : "is2206";
+      if (saved === "ac2206" || saved === "fe1200") return saved;
+      return "is2206";
     } catch (e) {
       return "is2206";
     }
@@ -211,6 +230,12 @@
         aliases: window.AC2206_GLOSSARY_ALIASES || {}
       };
     }
+    if (modId === "fe1200") {
+      return {
+        glossary: window.FE1200_GLOSSARY || {},
+        aliases: window.FE1200_GLOSSARY_ALIASES || {}
+      };
+    }
     return {
       glossary: window.IS2206_GLOSSARY || {},
       aliases: GLOSSARY_ALIASES
@@ -219,10 +244,10 @@
 
   function getGlossaryEntry(rawKey, modId) {
     const primaryMod = modId || activeModule;
-    const secondaryMod = primaryMod === "ac2206" ? "is2206" : "ac2206";
+    const searchOrder = [primaryMod, ...["is2206", "ac2206", "fe1200"].filter((m) => m !== primaryMod)];
     const norm = String(rawKey || "").trim().toLowerCase();
 
-    for (const m of [primaryMod, secondaryMod]) {
+    for (const m of searchOrder) {
       const { glossary: g, aliases } = getGlossaryStore(m);
       if (g[norm]) return g[norm];
       if (aliases[norm] && g[aliases[norm]]) return g[aliases[norm]];
@@ -649,7 +674,9 @@
     if (!body) return;
     const sheetMap = activeModule === "ac2206"
       ? (window.AC2206_DATA?.cheatSheet || {})
-      : (window.IS2206_BOSS?.cheatSheet || {});
+      : activeModule === "fe1200"
+        ? (window.FE1200_CHEATSHEET || {})
+        : (window.IS2206_BOSS?.cheatSheet || {});
     body.innerHTML = sheetMap[ui.csTab] || "";
   }
 
@@ -666,7 +693,10 @@
     "ac-tvm": "Valuation & TVM | AC2206 Study Studio",
     "ac-rules": "NPV & Payback | AC2206 Study Studio",
     "ac-cb": "Capital Budgeting | AC2206 Study Studio",
-    "ac-mix": "Exam Mix | AC2206 Study Studio"
+    "ac-mix": "Exam Mix | AC2206 Study Studio",
+    "fe-hub": "FE1200 Study Studio",
+    "fe-mcq": "Knowledge MCQs | FE1200 Study Studio",
+    "fe-tutorials": "Tutorial Answers | FE1200 Study Studio"
   };
 
   function renderModuleChrome() {
@@ -734,13 +764,19 @@
     if (!xpEl) return;
     const xpVal = activeModule === "ac2206"
       ? (window.AC2206_STUDIO?.getXP?.() || 0)
-      : progress.xp;
+      : activeModule === "fe1200"
+        ? (window.FE1200_STUDIO?.getXP?.() || 0)
+        : progress.xp;
     xpEl.textContent = `${xpVal} XP`;
   }
 
   function renderCurrentView() {
     if (ui.view.startsWith("ac-")) {
       window.AC2206_STUDIO?.renderView(ui.view);
+      return;
+    }
+    if (ui.view.startsWith("fe-")) {
+      window.FE1200_STUDIO?.renderView(ui.view);
       return;
     }
     if (ui.view === "hub") renderHub();
@@ -2533,6 +2569,8 @@
     document.getElementById("confirm-reset-btn").addEventListener("click", () => {
       if (activeModule === "ac2206") {
         window.AC2206_STUDIO?.resetProgress();
+      } else if (activeModule === "fe1200") {
+        window.FE1200_STUDIO?.resetProgress();
       } else {
         progress = { ...defaultProgress };
         saveProgress();
