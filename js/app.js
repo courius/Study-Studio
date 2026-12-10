@@ -69,6 +69,25 @@
         { id: "examples", label: "Irish/UK Examples" },
         { id: "diagrams", label: "Exam Diagrams" }
       ]
+    },
+    ec2204: {
+      code: "EC2204",
+      defaultView: "ec-hub",
+      defaultNotesTab: "format",
+      notesTitle: "EC2204 Exam Guide & Formulas",
+      footerText: "EC2204 · UCC Business Economics 1 (Dr. McElroy) · Based on Winter 2026 slides, notes, 10 official sets, tutorials & readings",
+      nav: [
+        { id: "ec-hub", label: "Home" },
+        { id: "ec-mcq", label: "MCQs" },
+        { id: "ec-short", label: "Short Qs & Calcs" },
+        { id: "ec-essays", label: "45-Min Essays" }
+      ],
+      notesTabs: [
+        { id: "format", label: "Exam Format & Pillars" },
+        { id: "formulas", label: "Formulas & Rules" },
+        { id: "thinkers", label: "Thinkers & Readings" },
+        { id: "diagrams", label: "9 Exam Diagrams" }
+      ]
     }
   };
 
@@ -77,9 +96,9 @@
   function loadActiveModule() {
     try {
       const hash = window.location.hash.replace("#", "").toLowerCase();
-      if (hash === "ac2206" || hash === "is2206" || hash === "fe1200") return hash;
+      if (hash === "ac2206" || hash === "is2206" || hash === "fe1200" || hash === "ec2204") return hash;
       const saved = localStorage.getItem(MODULE_KEY);
-      if (saved === "ac2206" || saved === "fe1200") return saved;
+      if (saved === "ac2206" || saved === "fe1200" || saved === "ec2204") return saved;
       return "is2206";
     } catch (e) {
       return "is2206";
@@ -236,6 +255,12 @@
         aliases: window.FE1200_GLOSSARY_ALIASES || {}
       };
     }
+    if (modId === "ec2204") {
+      return {
+        glossary: window.EC2204_GLOSSARY || {},
+        aliases: window.EC2204_GLOSSARY_ALIASES || {}
+      };
+    }
     return {
       glossary: window.IS2206_GLOSSARY || {},
       aliases: GLOSSARY_ALIASES
@@ -244,7 +269,7 @@
 
   function getGlossaryEntry(rawKey, modId) {
     const primaryMod = modId || activeModule;
-    const searchOrder = [primaryMod, ...["is2206", "ac2206", "fe1200"].filter((m) => m !== primaryMod)];
+    const searchOrder = [primaryMod, ...["is2206", "ac2206", "fe1200", "ec2204"].filter((m) => m !== primaryMod)];
     const norm = String(rawKey || "").trim().toLowerCase();
 
     for (const m of searchOrder) {
@@ -262,13 +287,17 @@
   function buildGlossaryRegex(modId) {
     if (glossaryRegexCache[modId]) return glossaryRegexCache[modId];
     const { glossary: g, aliases } = getGlossaryStore(modId);
-    const minLen = modId === "ac2206" ? 2 : 3;
+    const minLen = modId === "ac2206" || modId === "ec2204" ? 2 : 3;
     const allKeys = [...Object.keys(g), ...Object.keys(aliases)]
       .filter((k) => k.length >= minLen)
       .sort((a, b) => b.length - a.length)
       .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     if (allKeys.length === 0) return null;
-    glossaryRegexCache[modId] = new RegExp(`\\b(${allKeys.join("|")})\\b`, "gi");
+    try {
+      glossaryRegexCache[modId] = new RegExp(`(?<!\\p{L})(${allKeys.join("|")})(?!\\p{L})`, "giu");
+    } catch (e) {
+      glossaryRegexCache[modId] = new RegExp(`\\b(${allKeys.join("|")})\\b`, "gi");
+    }
     return glossaryRegexCache[modId];
   }
 
@@ -676,7 +705,9 @@
       ? (window.AC2206_DATA?.cheatSheet || {})
       : activeModule === "fe1200"
         ? (window.FE1200_CHEATSHEET || {})
-        : (window.IS2206_BOSS?.cheatSheet || {});
+        : activeModule === "ec2204"
+          ? (window.EC2204_CHEATSHEET || {})
+          : (window.IS2206_BOSS?.cheatSheet || {});
     body.innerHTML = sheetMap[ui.csTab] || "";
   }
 
@@ -696,7 +727,11 @@
     "ac-mix": "Exam Mix | AC2206 Study Studio",
     "fe-hub": "FE1200 Study Studio",
     "fe-mcq": "Knowledge MCQs | FE1200 Study Studio",
-    "fe-tutorials": "Tutorial Answers | FE1200 Study Studio"
+    "fe-tutorials": "Tutorial Answers | FE1200 Study Studio",
+    "ec-hub": "EC2204 Study Studio",
+    "ec-mcq": "Concept & Applied MCQs | EC2204 Study Studio",
+    "ec-short": "Section A Short Qs & Calcs | EC2204 Study Studio",
+    "ec-essays": "Section B 45-Min Essays | EC2204 Study Studio"
   };
 
   function renderModuleChrome() {
@@ -766,7 +801,9 @@
       ? (window.AC2206_STUDIO?.getXP?.() || 0)
       : activeModule === "fe1200"
         ? (window.FE1200_STUDIO?.getXP?.() || 0)
-        : progress.xp;
+        : activeModule === "ec2204"
+          ? (window.EC2204_STUDIO?.getXP?.() || 0)
+          : progress.xp;
     xpEl.textContent = `${xpVal} XP`;
   }
 
@@ -777,6 +814,10 @@
     }
     if (ui.view.startsWith("fe-")) {
       window.FE1200_STUDIO?.renderView(ui.view);
+      return;
+    }
+    if (ui.view.startsWith("ec-")) {
+      window.EC2204_STUDIO?.renderView(ui.view);
       return;
     }
     if (ui.view === "hub") renderHub();
@@ -2571,6 +2612,8 @@
         window.AC2206_STUDIO?.resetProgress();
       } else if (activeModule === "fe1200") {
         window.FE1200_STUDIO?.resetProgress();
+      } else if (activeModule === "ec2204") {
+        window.EC2204_STUDIO?.resetProgress();
       } else {
         progress = { ...defaultProgress };
         saveProgress();
